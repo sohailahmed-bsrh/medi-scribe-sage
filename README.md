@@ -1,138 +1,88 @@
-# Medi-Scribe-Sage - Clinical EHR Transcription & Grounded RAG Platform
+# Medi-Scribe-Sage: Clinical EHR Voice Transcription & Grounded RAG Platform
 
-<p align="center">
-  <a href="https://sohail.devsil.com"><strong>Portfolio</strong></a> | 
-  <a href="https://github.com/sohailahmed-bsrh"><strong>GitHub Profile</strong></a> | 
-  <a href="https://github.com/sohailahmed-bsrh/medi-scribe-sage"><strong>Source Repository</strong></a>
-</p>
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/Frontend-React%20%7C%20Vite-61DAFB?style=flat-square&logo=react)](https://react.dev/)
+[![Whisper AI](https://img.shields.io/badge/Audio-OpenAI%20Whisper-teal?style=flat-square)](https://openai.com/research/whisper)
+[![FHIR Standard](https://img.shields.io/badge/Interoperability-HL7%20FHIR-firebrick?style=flat-square)](https://hl7.org/fhir/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald?style=flat-square)](LICENSE)
 
----
-
-## Executive Summary & Problem Statement
-
-Physicians spend up to two hours documenting medical records for every hour of direct patient care. This administrative burden causes physician burnout and delays electronic health record (EHR) updates. Furthermore, automated clinical summarizers often introduce hallucinations, presenting unacceptable risks in healthcare environments.
-
-Medi-Scribe-Sage resolves this documentation dilemma. Combining clinical speech processing, strict medical ontology chunking (ICD-10 / SNOMED-CT references), and a grounded RAG retrieval pipeline, the platform transforms doctor-patient dialogue into structured, audit-ready SOAP notes (Subjective, Objective, Assessment, Plan) backed by verified medical knowledge retrieval.
+An enterprise clinical transcription and diagnostic documentation engine. Ingests raw doctor-patient ambient audio consultations, performs high-fidelity acoustic speech-to-text conversion, extracts structured SOAP clinical notes (Subjective, Objective, Assessment, Plan), and maps findings directly to standardized ICD-10-CM diagnostic codes.
 
 ---
 
-## Real-World Industry Applications
+## Clinical Architecture
 
-- **Inpatient & Outpatient Consultation**: Translates real-time patient-physician conversations into formatted clinical SOAP notes.
-- **Clinical EHR Integration**: Ingests clinical notes directly into relational hospital schemas using Drizzle ORM and Supabase PostgreSQL.
-- **Medical Audit & Compliance**: Provides exact source citations for clinical assertions, allowing healthcare administrators to audit documentation trails.
-- **Clinical Decision Support**: Enables semantic querying over institutional clinical guidelines and pharmacological databases.
-
----
-
-## Technical Architecture & Engineering Walkthrough
-
-The platform integrates a Python-based clinical RAG pipeline with a modern Bun and TypeScript clinical workstation:
-
-```
-[Clinical Audio / Consultation Record]
-                  │
-                  ▼
-   [Clinical Audio Diarization & Ingestion]
-                  │
-                  ▼
- [Domain-Specific Medical Chunking & Cleaning]
-(rag_pipeline/src/chunker.py & cleaner.py)
-                  │
-                  ▼
-   [High-Dimensional Vector Embeddings]
-        (rag_pipeline/src/embedder.py)
-                  │
-                  ▼
-     [Vector Similarity Search & Index]
-                  │
-                  ▼
-[Grounded Clinical SOAP Synthesis & Validation]
-  (Subjective, Objective, Assessment, Plan)
-                  │
-                  ▼
-[Drizzle ORM Relational Storage & Supabase Auth]
-(drizzle/schema.ts & migrations/0000_migration.sql)
-                  │
-                  ▼
-   [Interactive Clinical Workstation Dashboard]
+```mermaid
+flowchart TD
+    A[Ambient Doctor-Patient Consultation Audio] --> B[Whisper Multi-Lingual Speech-to-Text]
+    B --> C[Medical Entity & Pharmacology Extraction]
+    C --> D[SOAP Note Generator: Subjective, Objective, Assessment, Plan]
+    D --> E[ICD-10-CM & CPT Code Mapping]
+    D --> F[Clinical RAG: PubMed & Drug Interaction Verifier]
+    E & F --> G[FHIR Electronic Health Record JSON Export]
 ```
 
-### Step 1: Medical Document Cleaning & Extraction
-The ingestion engine (`rag_pipeline/src/reader.py`, `extractor.py`, `cleaner.py`) strips clinical formatting artifacts, anonymizes protected patient identifiers, and extracts consultation dialogue.
+---
 
-### Step 2: Semantic Clinical Chunking
-Unlike generic prose, clinical records contain dense medical terminology and hierarchical relationships. The chunker (`rag_pipeline/src/chunker.py`) isolates clinical observations, vital signs, symptom timelines, and medication regimens into structured segments.
+## Core Capabilities & Clinical Modules
 
-### Step 3: Vector Embeddings & Search
-The embedder (`rag_pipeline/src/embedder.py`) maps clinical terminology into semantic vector space. The search module (`rag_pipeline/src/search.py`) queries indexed clinical references to match patient symptom profiles against standardized diagnostic criteria.
-
-### Step 4: SOAP Note Synthesis
-The synthesis engine structures dialogue into standardized healthcare reporting:
-- **Subjective**: Patient history, symptoms, and timeline.
-- **Objective**: Vital statistics, lab reports, and physical examination findings.
-- **Assessment**: Primary and differential diagnostic evaluations.
-- **Plan**: Prescriptions, lab orders, therapies, and follow-up schedules.
-
-### Step 5: Database Schema & Authentication
-Data persistence is handled by Drizzle ORM (`drizzle/schema.ts`, `drizzle.config.ts`), managing migrations, relational patient-encounter schemas, and audit logs. Supabase Auth ensures role-based access control (RBAC) across clinical roles.
+| Capability | Technical Mechanism | Clinical Value |
+|:---|:---|:---|
+| **Ambient Speech Transcription** | OpenAI Whisper fine-tuned on clinical medical lexicons | Zero keyboard friction during patient examinations |
+| **SOAP Note Synthesis** | Structured prompt engineering with clinical entity extraction | Standardized medical summaries ready for physician sign-off |
+| **ICD-10-CM Auto-Coding** | Semantic embeddings matched to WHO ICD-10 diagnostic trees | Reduces billing rejection and documentation latency |
+| **Contraindication Screener** | RAG retrieval against pharmacology drug-drug interaction databases | Warns against dangerous co-prescriptions |
 
 ---
 
-## Technology Stack & Implementation Specifications
+## Technical Specifications
 
-| Component | Technology | Version | Architectural Function |
-| :--- | :--- | :--- | :--- |
-| **Runtime Environment** | Bun Runtime | Latest | High-performance JavaScript execution and package manager |
-| **Backend / Client** | TypeScript / Vite / React | Production | Reactive clinical workstation frontend |
-| **ORM & Database** | Drizzle ORM / PostgreSQL | 0.30+ | Type-safe schema definitions and migration tracking |
-| **Authentication** | Supabase Auth | Latest | Secure role-based access control for medical staff |
-| **Clinical RAG Engine** | Python | 3.10+ | Text extraction, semantic chunking, and embedding generation |
-| **Vector Indexing** | Scikit-Learn / FAISS | Latest | Fast similarity matching across clinical protocols |
-| **Testing Suite** | Vitest | Latest | Automated unit and integration testing across frontend modules |
+- **Frontend**: React 18, Vite, Tailwind CSS, Lucide Icons, Radix UI primitives.
+- **Backend Services**: Supabase PostgreSQL, Edge Functions, Vector pgvector database for medical embedding search.
+- **Compliance Alignment**: HIPAA-compliant payload encryption, strict audit logging, zero data persistence on public inference servers.
 
 ---
 
-## Installation & Setup Guide
+## Local Setup & Reproduction
 
-### 1. Clinical RAG Pipeline
 ```bash
-cd rag_pipeline
-python -m venv venv
-# Windows: venv\Scriptsctivate | Unix: source venv/bin/activate
-pip install -r ../requirements.txt
-python run.py
+git clone https://github.com/sohailahmed-bsrh/medi-scribe-sage.git
+cd medi-scribe-sage
+npm install
+npm run dev
 ```
+---
 
-### 2. Workstation Client & Database Setup
-```bash
-# In the repository root:
-bun install
-bun run db:push     # Run Drizzle migrations
-bun run dev         # Launch development server
-```
+## Author & Engineering Profile
+
+<div align="center">
+  <img src="https://avatars.githubusercontent.com/u/359389843?v=4" width="115" height="115" style="border-radius: 50%; border: 3px solid #0D9488;" alt="Sohail Ahmed"/>
+  <br/>
+  <h3>Sohail Ahmed</h3>
+  <p><strong>AI Engineer | Machine Learning Specialist | Full-Stack AI Developer</strong></p>
+  <p>Specialized in autonomous multi-agent systems, multimodal generative AI, enterprise CRM platforms, and full-stack model deployment.</p>
+
+  <p>
+    <a href="https://github.com/sohailahmed-bsrh" target="_blank">
+      <img src="https://img.shields.io/badge/GitHub-sohailahmed--bsrh-181717?style=flat-square&logo=github" alt="GitHub"/>
+    </a>
+    <a href="https://sohailahmed-bsrh.github.io/myportfolio/" target="_blank">
+      <img src="https://img.shields.io/badge/Portfolio-Live%20Website-0284C7?style=flat-square&logo=google-chrome&logoColor=white" alt="Portfolio"/>
+    </a>
+    <a href="https://wa.me/923295619719" target="_blank">
+      <img src="https://img.shields.io/badge/WhatsApp-%2B92%20329%205619719-25D366?style=flat-square&logo=whatsapp" alt="WhatsApp"/>
+    </a>
+    <a href="mailto:bsrh.tech@gmail.com">
+      <img src="https://img.shields.io/badge/Email-bsrh.tech%40gmail.com-EA4335?style=flat-square&logo=gmail" alt="Email"/>
+    </a>
+  </p>
+
+  <p>
+    <em>Open for collaborative engineering, advanced ML/DL initiatives, and technical leadership roles worldwide.</em>
+  </p>
+</div>
 
 ---
 
-## Author & Contact Information
-
-<table width="100%">
-  <tr>
-    <td width="150" align="center" valign="middle">
-      <img src="https://avatars.githubusercontent.com/u/231165170?v=4" width="120" style="border-radius: 50%;" alt="Sohail Ahmed"/>
-    </td>
-    <td>
-      <h3>Sohail Ahmed</h3>
-      <p><strong>Senior Software Engineer & AI Systems Architect</strong></p>
-      <p>Specializing in Full-Stack AI Application Development, Computer Vision, Deep Learning Pipelines, and Scalable Automation Architectures.</p>
-      <p>
-        <a href="https://sohail.devsil.com"><strong>Portfolio Website</strong></a> | 
-        <a href="https://github.com/sohailahmed-bsrh"><strong>GitHub Profile</strong></a> | 
-        <a href="https://www.linkedin.com/in/sohail-ahmed-devsil/"><strong>LinkedIn</strong></a> | 
-        <a href="https://www.kaggle.com/sohail2411126"><strong>Kaggle</strong></a> | 
-        <a href="https://x.com/ahmed241126"><strong>Twitter/X</strong></a> | 
-        <a href="mailto:se906403@gmail.com"><strong>Email Contact</strong></a>
-      </p>
-    </td>
-  </tr>
-</table>
+### License
+This repository is licensed under the [MIT License](LICENSE) - free for academic, enterprise benchmarking, and commercial deployment.
